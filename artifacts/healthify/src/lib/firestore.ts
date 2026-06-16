@@ -95,8 +95,13 @@ export async function getReviews(patientId: string): Promise<DoctorReview[]> {
 }
 
 export async function addReview(patientId: string, review: Omit<DoctorReview, "id">): Promise<string> {
+  // Firestore rejects undefined values — strip them out
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(review)) {
+    if (value !== undefined) clean[key] = value;
+  }
   const ref = await addDoc(reviewsRef(patientId), {
-    ...review,
+    ...clean,
     createdAt: new Date().toISOString(),
   });
   return ref.id;

@@ -87,6 +87,7 @@ export default function PatientDetail() {
   const [showRecord, setShowRecord] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editData, setEditData] = useState<Partial<AppUser>>({});
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -298,7 +299,12 @@ export default function PatientDetail() {
                       </div>
                       {review.text && <p className="text-sm leading-relaxed mb-3">{review.text}</p>}
                       {review.imageUrl && (
-                        <img src={review.imageUrl} alt="Review attachment" className="w-full max-h-64 object-cover rounded-2xl mb-3" />
+                        <img
+                          src={review.imageUrl}
+                          alt="Review attachment"
+                          className="w-full max-h-64 object-cover rounded-2xl mb-3 cursor-pointer hover:opacity-90 transition-opacity"
+                          onClick={() => setLightboxUrl(review.imageUrl!)}
+                        />
                       )}
                       {review.audioUrl && (
                         <div className="flex items-center gap-2 p-3 rounded-2xl bg-muted/30">
@@ -340,6 +346,21 @@ export default function PatientDetail() {
           <ReviewComposer open={showReview} onClose={() => setShowReview(false)} patientId={id} currentUser={appUser} />
           <HealthRecordForm open={showRecord} onClose={() => setShowRecord(false)} patientId={id} currentUser={appUser} />
         </>
+      )}
+
+      {/* Lightbox overlay */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-pointer"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <img
+            src={lightboxUrl}
+            alt="Enlarged review attachment"
+            className="max-w-full max-h-[90vh] object-contain rounded-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
       )}
     </DashboardLayout>
   );
