@@ -1,36 +1,53 @@
-# [Project name]
+# Healthify
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Firebase-powered clinical health tracking web app for doctors and patients, with glassmorphism UI, dark/light theme, and mobile-first design.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/healthify run dev` — run the web app (port 20290)
+- `pnpm --filter @workspace/healthify run typecheck` — typecheck the frontend
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- React + Vite (artifact: `artifacts/healthify`)
+- Firebase: Auth (Google Sign-In), Firestore, Storage
+- Styling: Tailwind CSS v4, glassmorphism (`glass` CSS class, `aurora-bg` gradient)
+- Forms: react-hook-form + zod
+- Routing: wouter
+- Animations: framer-motion
+- Icons: lucide-react
+- Toasts: shadcn/ui Toaster
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/healthify/src/lib/firebase.ts` — Firebase app init, auth, googleProvider, storage, db exports
+- `artifacts/healthify/src/lib/types.ts` — all shared TypeScript types (AppUser, DoctorReview, HealthRecord, etc.)
+- `artifacts/healthify/src/lib/firestore.ts` — all Firestore CRUD helpers + real-time subscriptions
+- `artifacts/healthify/src/contexts/AuthContext.tsx` — AuthProvider, useAuth hook
+- `artifacts/healthify/src/components/layout/DashboardLayout.tsx` — sidebar + mobile nav
+- `artifacts/healthify/src/index.css` — theme tokens + `glass` / `aurora-bg` utility classes
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Firebase project: `healthify-c37b7`
+- First user must be manually set `admin: true` in Firestore to bootstrap admin access
+- Firestore data model: `users/{uid}`, `users/{uid}/reviews/{id}`, `users/{uid}/healthRecords/{id}`
+- All Firestore writes include an `editLog` audit trail (editor uid/name, timestamp, field diffs)
+- Patient records created by admin without Google Auth get a synthetic `uid` (`patient_<ts>_<random>`)
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+**Roles:** admin, doctor, patient
+
+**Admin / Doctor views:**
+- Dashboard with patient stats and recent activity
+- Patients list with search (name / phone / email)
+- Patient Detail: Personal Details (editable), Doctor's Reviews (text + image + voice), Health Records (BP / Sugar / Weight / Height / Document)
+- Team management (admin only): search and promote users to doctor
+
+**Patient views:**
+- Dashboard with latest review and recent records
+- Profile: Personal Details (self-editable), Doctor's Reviews (read-only), Health Records (self-add)
 
 ## User preferences
 
@@ -38,7 +55,10 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Bootstrap admin: set `role: "admin"` and `status: "approved"` on the first user document in Firestore console
+- Firebase Storage paths: `users/{patientId}/reviews/{filename}` and `users/{patientId}/records/{filename}`
+- `Spinner` does not accept a `size` prop — use `className="w-N h-N"` instead
+- `firestore.ts` audit diff casting: use `as unknown as Record<string, unknown>` pattern
 
 ## Pointers
 

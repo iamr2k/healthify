@@ -7,12 +7,20 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import NotFound from "@/pages/not-found";
 import { Spinner } from "@/components/ui/spinner";
 
-// Pages
+// Auth pages
 import Login from "@/pages/auth/Login";
 import Onboarding from "@/pages/auth/Onboarding";
 import Pending from "@/pages/auth/Pending";
+
+// Doctor / Admin pages
 import DoctorDashboard from "@/pages/doctor/Dashboard";
+import Patients from "@/pages/doctor/Patients";
+import PatientDetail from "@/pages/doctor/PatientDetail";
+import Team from "@/pages/doctor/Team";
+
+// Patient pages
 import PatientDashboard from "@/pages/patient/Dashboard";
+import PatientProfile from "@/pages/patient/Profile";
 
 const queryClient = new QueryClient();
 
@@ -21,7 +29,7 @@ function ProtectedRoute({
   allowedRoles,
   requireApproved = true,
 }: {
-  component: React.ComponentType<any>;
+  component: React.ComponentType;
   allowedRoles?: string[];
   requireApproved?: boolean;
 }) {
@@ -37,9 +45,15 @@ function ProtectedRoute({
 
   if (!firebaseUser) return <Redirect to="/login" />;
   if (!appUser) return <Redirect to="/onboarding" />;
-  
+
   if (requireApproved && appUser.status !== "approved") {
-    if (appUser.status === "rejected") return <div className="p-8 text-center text-destructive">Account rejected</div>;
+    if (appUser.status === "rejected") {
+      return (
+        <div className="flex h-screen w-screen items-center justify-center text-destructive">
+          Account rejected. Please contact support.
+        </div>
+      );
+    }
     return <Redirect to="/pending" />;
   }
 
@@ -53,7 +67,13 @@ function ProtectedRoute({
 function HomeRedirect() {
   const { appUser, firebaseUser, loading } = useAuth();
 
-  if (loading) return <div className="flex h-screen w-screen items-center justify-center"><Spinner className="w-8 h-8" /></div>;
+  if (loading) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <Spinner className="w-8 h-8" />
+      </div>
+    );
+  }
   if (!firebaseUser) return <Redirect to="/login" />;
   if (!appUser) return <Redirect to="/onboarding" />;
   if (appUser.status !== "approved") return <Redirect to="/pending" />;
@@ -71,21 +91,27 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/pending" component={Pending} />
-      
+
+      {/* Doctor / Admin routes */}
       <Route path="/dashboard">
         {() => <ProtectedRoute component={DoctorDashboard} allowedRoles={["admin", "doctor"]} />}
       </Route>
       <Route path="/patients">
-        {() => <ProtectedRoute component={DoctorDashboard} allowedRoles={["admin", "doctor"]} />}
+        {() => <ProtectedRoute component={Patients} allowedRoles={["admin", "doctor"]} />}
+      </Route>
+      <Route path="/patients/:id">
+        {() => <ProtectedRoute component={PatientDetail} allowedRoles={["admin", "doctor"]} />}
       </Route>
       <Route path="/team">
-        {() => <ProtectedRoute component={DoctorDashboard} allowedRoles={["admin"]} />}
+        {() => <ProtectedRoute component={Team} allowedRoles={["admin"]} />}
       </Route>
+
+      {/* Patient routes */}
       <Route path="/patient/dashboard">
         {() => <ProtectedRoute component={PatientDashboard} allowedRoles={["patient"]} />}
       </Route>
       <Route path="/patient/profile">
-        {() => <ProtectedRoute component={PatientDashboard} allowedRoles={["patient"]} />}
+        {() => <ProtectedRoute component={PatientProfile} allowedRoles={["patient"]} />}
       </Route>
 
       <Route component={NotFound} />
