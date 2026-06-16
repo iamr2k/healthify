@@ -134,8 +134,8 @@
     --app-font-serif: Georgia, serif;
     --app-font-mono: Menlo, monospace;
     
-    --glass-bg: rgba(255, 255, 255, 0.6);
-    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(210, 220, 235, 0.6);
   }
 
   .dark {

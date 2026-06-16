@@ -25,6 +25,7 @@ import {
   Info,
 } from "lucide-react";
 import HealthRecordForm from "@/components/doctor/HealthRecordForm";
+import HealthRecordsChart from "@/components/HealthRecordsChart";
 
 function getInitials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
@@ -266,27 +267,7 @@ export default function PatientProfile() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-3">
-              {records.map((record, i) => (
-                <motion.div key={record.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                  <Card className="glass rounded-2xl">
-                    <CardContent className="p-4 flex items-center gap-4">
-                      <Badge className={`rounded-xl border text-xs px-2.5 py-1 font-semibold flex-shrink-0 ${TYPE_COLORS[record.type] ?? ""}`}>
-                        {record.type}
-                      </Badge>
-                      <div className="flex-1 min-w-0">
-                        <RecordValue record={record} />
-                        {record.notes && <p className="text-xs text-muted-foreground mt-0.5 truncate">{record.notes}</p>}
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {format(new Date(record.measuredAt || record.createdAt), "MMM d, yyyy")}
-                          {record.editLog && record.editLog.length > 0 && " · Edited"}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
+            <HealthRecordsChart records={records} />
           )}
         </TabsContent>
       </Tabs>
