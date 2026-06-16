@@ -1,22 +1,23 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLocation } from "wouter";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { subscribeToPendingUsers, subscribeToPatients, subscribeToHealthRecords, approveUser, rejectUser, getDoctors } from "@/lib/firestore";
-import type { AppUser, HealthRecord } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { subscribeToPendingUsers, subscribeToPatients, approveUser, rejectUser } from "@/lib/firestore";
+import type { AppUser } from "@/lib/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, Activity, Clock, Check, X, ShieldAlert } from "lucide-react";
+import { Users, Clock, Check, X, ShieldAlert } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
 export default function DoctorDashboard() {
   const { appUser } = useAuth();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const isAdmin = appUser?.role === "admin";
-  
+
   const [pendingUsers, setPendingUsers] = useState<AppUser[]>([]);
   const [patients, setPatients] = useState<AppUser[]>([]);
-  const [recentRecords, setRecentRecords] = useState<HealthRecord[]>([]);
 
   useEffect(() => {
     const unsubPending = subscribeToPendingUsers(setPendingUsers);
@@ -54,7 +55,7 @@ export default function DoctorDashboard() {
   return (
     <DashboardLayout title="Dashboard">
       <div className="grid gap-4 md:grid-cols-3 mb-8">
-        <Card className="glass">
+        <Card className="glass cursor-pointer hover:bg-muted/30 transition-all" onClick={() => setLocation("/patients")}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Patients</CardTitle>
             <Users className="w-4 h-4 text-muted-foreground" />
@@ -63,9 +64,9 @@ export default function DoctorDashboard() {
             <div className="text-2xl font-bold">{patients.length}</div>
           </CardContent>
         </Card>
-        
+
         {isAdmin && (
-          <Card className="glass">
+          <Card className="glass cursor-pointer hover:bg-muted/30 transition-all" onClick={() => setLocation("/team")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Pending Approvals</CardTitle>
               <Clock className="w-4 h-4 text-muted-foreground" />

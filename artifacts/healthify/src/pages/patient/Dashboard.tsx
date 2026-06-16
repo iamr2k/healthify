@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLocation } from "wouter";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { subscribeToHealthRecords, subscribeToReviews } from "@/lib/firestore";
 import type { HealthRecord, DoctorReview } from "@/lib/types";
@@ -9,6 +10,7 @@ import { format } from "date-fns";
 
 export default function PatientDashboard() {
   const { appUser } = useAuth();
+  const [, setLocation] = useLocation();
   
   const [records, setRecords] = useState<HealthRecord[]>([]);
   const [reviews, setReviews] = useState<DoctorReview[]>([]);
@@ -29,7 +31,7 @@ export default function PatientDashboard() {
   return (
     <DashboardLayout title="My Dashboard">
       <div className="grid gap-4 md:grid-cols-2 mb-8">
-        <Card className="glass">
+        <Card className="glass cursor-pointer hover:bg-muted/30 transition-all" onClick={() => setLocation("/patient/profile")}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Health Records</CardTitle>
             <Activity className="w-4 h-4 text-muted-foreground" />

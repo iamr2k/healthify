@@ -1,20 +1,37 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
-import { LogIn } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Login() {
-  const { signInWithGoogle } = useAuth();
+  const { signInWithGoogle, firebaseUser, appUser, loading } = useAuth();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+
+  // Redirect authenticated users to their home page
+  useEffect(() => {
+    if (loading) return;
+    if (!firebaseUser || !appUser) return;
+    if (appUser.status !== "approved") {
+      setLocation("/pending");
+      return;
+    }
+    if (appUser.role === "admin" || appUser.role === "doctor") {
+      setLocation("/dashboard");
+    } else {
+      setLocation("/patient/dashboard");
+    }
+  }, [loading, firebaseUser, appUser, setLocation]);
 
   const handleSignIn = async () => {
     try {
       setIsLoading(true);
       await signInWithGoogle();
+      // onAuthStateChanged will trigger the redirect useEffect above
     } catch (err: any) {
       toast({
         title: "Sign in failed",

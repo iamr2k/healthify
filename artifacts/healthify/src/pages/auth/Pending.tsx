@@ -2,9 +2,25 @@ import { useAuth } from "@/contexts/AuthContext";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Clock, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
+import { useEffect } from "react";
 
 export default function Pending() {
-  const { appUser, signOut } = useAuth();
+  const { appUser, signOut, firebaseUser, loading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // If user is signed out, redirect to login
+  useEffect(() => {
+    if (loading) return;
+    if (!firebaseUser) {
+      setLocation("/login");
+    }
+  }, [loading, firebaseUser, setLocation]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    setLocation("/login");
+  };
 
   return (
     <AuthLayout>
@@ -18,7 +34,7 @@ export default function Pending() {
           Your account is currently pending admin approval. We'll notify you once a clinic administrator has reviewed your profile.
         </p>
 
-        <Button variant="outline" className="w-full h-11 rounded-xl gap-2" onClick={signOut}>
+        <Button variant="outline" className="w-full h-11 rounded-xl gap-2" onClick={handleSignOut}>
           <LogOut className="w-4 h-4" />
           Sign out
         </Button>

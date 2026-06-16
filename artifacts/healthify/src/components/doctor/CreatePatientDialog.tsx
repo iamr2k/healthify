@@ -49,7 +49,13 @@ export default function CreatePatientDialog({ open, onClose, currentUser }: Prop
 
   const onSubmit = async (data: FormValues) => {
     try {
-      const uid = `patient_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      // Generate a unique non-sequential 5-digit patient ID from shuffled timestamp digits
+      const generate5DigitId = () => {
+        const digits = Date.now().toString().split("").sort(() => Math.random() - 0.5).join("").slice(0, 5);
+        return digits;
+      };
+      const patientId = generate5DigitId();
+      const uid = `patient_${patientId}`;
       const newPatient: AppUser = {
         uid,
         name: data.name,
@@ -67,7 +73,7 @@ export default function CreatePatientDialog({ open, onClose, currentUser }: Prop
       if (data.height !== "") npAny.height = data.height as number;
       if (data.weight !== "") npAny.weight = data.weight as number;
       await createUser(newPatient);
-      toast({ title: "Patient created successfully" });
+      toast({ title: "Patient created successfully", description: `ID: ${patientId}` });
       form.reset();
       onClose();
     } catch (err: unknown) {
