@@ -11,6 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { updateUser } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
+import type { AppUser } from "@/lib/types";
 
 const onboardingSchema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -49,14 +50,13 @@ export default function Onboarding() {
   const onSubmit = async (data: OnboardingValues) => {
     if (!appUser) return;
     try {
-      const cleanData = {
-        ...data,
-        age: data.age === '' ? undefined : data.age,
-        height: data.height === '' ? undefined : data.height,
-        weight: data.weight === '' ? undefined : data.weight,
-      };
+      const cleanData: Record<string, unknown> = { name: data.name, phone: data.phone };
+      if (data.sex) cleanData.sex = data.sex;
+      if (data.age !== '' && data.age !== undefined) cleanData.age = data.age;
+      if (data.height !== '' && data.height !== undefined) cleanData.height = data.height;
+      if (data.weight !== '' && data.weight !== undefined) cleanData.weight = data.weight;
       
-      await updateUser(appUser.uid, cleanData, appUser.uid, cleanData.name);
+      await updateUser(appUser.uid, cleanData as Partial<AppUser>, appUser.uid, data.name);
       await refreshAppUser();
       setLocation("/pending");
     } catch (err: any) {

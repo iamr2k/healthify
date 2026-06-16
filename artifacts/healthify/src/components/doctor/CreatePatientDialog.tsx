@@ -57,14 +57,15 @@ export default function CreatePatientDialog({ open, onClose, currentUser }: Prop
         email: "",
         role: "patient",
         status: "approved",
-        age: data.age === "" ? undefined : (data.age as number),
-        sex: data.sex === "" ? undefined : (data.sex as AppUser["sex"]),
-        height: data.height === "" ? undefined : (data.height as number),
-        weight: data.weight === "" ? undefined : (data.weight as number),
         createdAt: new Date().toISOString(),
         createdBy: currentUser.uid,
         createdByName: currentUser.name,
       };
+      const npAny = newPatient as unknown as Record<string, unknown>;
+      if (data.age !== "") npAny.age = data.age as number;
+      if (data.sex !== "") npAny.sex = data.sex as AppUser["sex"];
+      if (data.height !== "") npAny.height = data.height as number;
+      if (data.weight !== "") npAny.weight = data.weight as number;
       await createUser(newPatient);
       toast({ title: "Patient created successfully" });
       form.reset();
