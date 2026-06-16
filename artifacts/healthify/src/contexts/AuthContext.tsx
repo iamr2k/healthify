@@ -78,21 +78,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    // Handle redirect result on mount (for signInWithRedirect flow)
-    getRedirectResult(auth)
-      .then(async (result) => {
-        if (result?.user) {
-          await loadAppUser(result.user);
-          setFirebaseUser(result.user);
-        }
-      })
-      .catch(() => {
-        // Redirect result may error if no redirect was pending; ignore
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       if (user) {
